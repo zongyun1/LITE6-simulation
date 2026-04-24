@@ -54,3 +54,24 @@ task:
   pour_dwell_s: 1.5
   velocity_scaling: 0.3
   mode: "ik"
+
+# ZED 2 camera, mirroring the real-robot calibration from
+# cv5551-s26-team-dcml/pour_water/calibration{,_intrinsic}.npy.
+# intrinsic_matrix is the 3x3 K from ZED factory calibration (HD2K left cam).
+# extrinsic_in_robot is T_camera_in_robot_base (4x4), i.e. inv(T_world_in_camera)
+# produced by pour_water/save_calibration.py via AprilTag PnP.
+# Camera frame convention: OpenCV (+X right, +Y down, +Z forward).
+camera:
+  name: "zed2"
+  resolution: [2208, 1242]     # HD2K
+  near: 0.05
+  far: 10.0
+  intrinsic_matrix:
+    - [1045.93445, 0.0,        1134.40771]
+    - [0.0,        1045.93445, 623.50812 ]
+    - [0.0,        0.0,        1.0       ]
+  extrinsic_in_robot:
+    - [ 0.01144471,  0.77575833, -0.63092633,  0.51330793]
+    - [ 0.99986938, -0.00167717,  0.01607499,  0.03391275]
+    - [ 0.01141213, -0.63102789, -0.77567620,  0.42021675]
+    - [ 0.0,         0.0,         0.0,         1.0       ]
