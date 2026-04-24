@@ -1,0 +1,56 @@
+# Grasp-and-pour task parameters.
+# All positions in meters, in the world frame (robot base at origin).
+
+sim:
+  timestep: 0.004           # 250 Hz physics
+  substeps: 2
+  gravity: [0.0, 0.0, -9.81]
+  # Set true to render with the on-screen viewer, false for headless.
+  viewer: true
+
+robot:
+  urdf: "assets/lite6/lite6.urdf"
+  # Mounted on top of the table. table.top_z (0.75) + 2 cm standoff = 0.77.
+  base_pose: [0.0, 0.0, 0.77, 0.0, 0.0, 0.0]   # xyz rpy
+  # Home configuration (rad), order matches URDF joint order.
+  # joint3 on Lite6 has limits [-0.06, 5.24] — positive only.
+  home_qpos: [0.0, 0.0, 0.3, 0.0, 0.3, 0.0]
+  # End-effector link that holds the bottle; gripper TCP frame.
+  tcp_link: "link_tcp"
+  # Gripper actuation: fraction of full stroke, 0 = open, 1 = closed.
+  gripper_joints: []         # filled in by robot.py based on URDF
+
+table:
+  # Realistic table: 1.6 x 1.2 m top slab + four 5 cm square legs.
+  top_size: [1.6, 1.2, 0.04]
+  top_z: 0.75                      # world z of the top surface
+  top_center_xy: [0.35, 0.0]       # spans x in [-0.45, 1.15], y in [-0.60, 0.60]
+  leg_size: [0.05, 0.05]
+  leg_inset: 0.05
+  color: [0.6, 0.4, 0.25, 1.0]
+
+bottle:
+  radius: 0.03
+  height: 0.16
+  mass: 0.12
+  position: [0.32, 0.08, 0.83]   # table top (0.75) + half height (0.08)
+  color: [0.1, 0.4, 0.8, 0.6]
+
+cup:
+  # Mesh cup from RoboTwin2.0 object pack (object 021).
+  # mesh_dir is resolved relative to this yaml's parent directory.
+  mesh_dir: "../../objects/021_cup"
+  variant: 0                       # base{variant}.glb + model_data{variant}.json
+  mass: 0.08
+  # Spawn 1 cm above table top so it settles cleanly onto the surface.
+  position: [0.32, -0.12, 0.76]
+
+task:
+  # Offsets above the bottle centre used when approaching/grasping/lifting.
+  approach_clearance: 0.08
+  lift_clearance: 0.12
+  pour_clearance: 0.15
+  pour_tilt_rad: 1.0           # ~57 deg
+  pour_dwell_s: 1.5
+  velocity_scaling: 0.3
+  mode: "ik"

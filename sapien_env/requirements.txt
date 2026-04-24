@@ -1,0 +1,7 @@
+# Verified working combination (sapien 3.0.3 + mplib 0.2.1 pins numpy<2).
+numpy>=1.26,<2
+sapien==3.0.3
+mplib==0.2.1
+pyyaml>=6.0
+xacro>=2.1
+transforms3d>=0.4

@@ -1,0 +1,30 @@
+grasp_pour_demo:
+  ros__parameters:
+    # MoveIt move group names for xarm_moveit_config's lite6 config.
+    planning_group: "lite6"
+    gripper_group: "lite6_gripper"
+
+    # Frame everything is expressed in.
+    planning_frame: "link_base"
+
+    # Objects on the table (meters, relative to planning_frame).
+    bottle:
+      x: 0.30
+      y: 0.10
+      z: 0.10
+      grasp_height: 0.14   # how far above table the TCP should be at grasp
+      approach_clearance: 0.08
+
+    cup:
+      x: 0.30
+      y: -0.15
+      z: 0.08
+      pour_clearance: 0.15  # TCP height above cup rim when pouring
+      pour_tilt_rad: 1.2    # roll at pour (~70 deg)
+      pour_dwell_s: 2.0
+
+    # Motion limits.
+    velocity_scaling: 0.2
+    acceleration_scaling: 0.2
+    planner_id: "RRTConnectkConfigDefault"
+    planning_time_s: 5.0

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Fetched third-party sources (cloned by scripts/fetch_assets.py)
+sapien_env/assets/xarm_ros2/
+
+# RoboTwin2.0 object pack — large third-party dataset.
+# Only 021_cup is tracked; see objects/README.md for how to fetch the rest.
+objects/*
+!objects/README.md
+!objects/021_cup/
+
+# ROS 2 colcon build artifacts
+lite6_ws/build/
+lite6_ws/install/
+lite6_ws/log/
+lite6_ws/src/xarm_ros2/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
