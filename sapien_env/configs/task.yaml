@@ -37,13 +37,13 @@ bottle:
   color: [0.1, 0.4, 0.8, 0.6]
 
 cup:
-  # Mesh cup from RoboTwin2.0 object pack (object 021).
-  # mesh_dir is resolved relative to this yaml's parent directory.
-  mesh_dir: "../../objects/021_cup"
-  variant: 0                       # base{variant}.glb + model_data{variant}.json
-  mass: 0.08
-  # Spawn 1 cm above table top so it settles cleanly onto the surface.
-  position: [0.32, -0.12, 0.76]
+  # Mesh mug from RoboTwin2.0 object pack (object 039 — has a handle).
+  mesh_dir: "../../objects/039_mug"
+  variant: 0
+  mass: 0.10
+  # Mesh local origin sits at the mug's bottom; spawn flush with the
+  # table top.
+  position: [0.32, -0.12, 0.75]
 
 task:
   # Offsets above the bottle centre used when approaching/grasping/lifting.

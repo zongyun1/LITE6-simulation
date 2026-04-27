@@ -1,6 +1,5 @@
-"""Lite6 grasp-and-pour environment built on SAPIEN."""
+"""Lite6 SAPIEN environment: scene + robot wrapper."""
 from .scene import PourScene
 from .robot import Lite6Robot
-from .task import GraspPourTask
 
-__all__ = ["PourScene", "Lite6Robot", "GraspPourTask"]
+__all__ = ["PourScene", "Lite6Robot"]

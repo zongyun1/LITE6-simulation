@@ -24,7 +24,8 @@ except ImportError:
 
 class Lite6Robot:
     ARM_JOINT_HINTS = ("joint1", "joint2", "joint3", "joint4", "joint5", "joint6")
-    GRIPPER_JOINT_HINT = "gripper"  # substring match for any gripper dof
+    # Synthetic two-prismatic-finger gripper from fetch_assets.py.
+    GRIPPER_JOINT_HINTS = ("finger_slide",)
 
     def __init__(self, scene: sapien.Scene, cfg: dict[str, Any], asset_root: Path):
         self.scene = scene
@@ -57,16 +58,19 @@ class Lite6Robot:
 
         self.arm_joint_idx = self._match_joint_indices(self.ARM_JOINT_HINTS)
         self.gripper_joint_idx = [
-            i for i, j in enumerate(self._joints) if self.GRIPPER_JOINT_HINT in j.name
+            i for i, j in enumerate(self._joints)
+            if any(hint in j.name for hint in self.GRIPPER_JOINT_HINTS)
         ]
 
-        # PD gains. With the default 4 ms SAPIEN timestep these are the
-        # largest gains that don't blow up for the Lite6's link masses —
-        # higher stiffness overshoots before PhysX integrates the damping.
-        for j in self._joints:
-            j.set_drive_property(stiffness=200.0, damping=40.0, force_limit=100.0)
+        # Arm gains stiff enough to hold pose against the xarm_gripper mass.
+        for i in self.arm_joint_idx:
+            self._joints[i].set_drive_property(
+                stiffness=2000.0, damping=200.0, force_limit=500.0
+            )
         for i in self.gripper_joint_idx:
-            self._joints[i].set_drive_property(stiffness=200.0, damping=40.0, force_limit=40.0)
+            self._joints[i].set_drive_property(
+                stiffness=5000.0, damping=300.0, force_limit=200.0
+            )
 
         self._planner = self._make_planner() if HAVE_MPLIB else None
 
@@ -104,8 +108,14 @@ class Lite6Robot:
         self._set_drive_targets(current)
 
     def set_gripper(self, fraction: float) -> None:
-        """0 = fully open, 1 = fully closed."""
-        fraction = float(np.clip(fraction, 0.0, 1.0))
+        """0 = fully open, 1 = fully closed.
+
+        Values >1 drive the target past the closed limit so the PD
+        controller saturates against whatever object is between the
+        fingers (squeeze with up to force_limit). Values <0 are clipped
+        to 0.
+        """
+        fraction = float(max(fraction, 0.0))
         current = self._current_drive_targets()
         for idx in self.gripper_joint_idx:
             j = self._joints[idx]
@@ -119,17 +129,23 @@ class Lite6Robot:
         return self.tcp_link.pose
 
     def _make_planner(self) -> "mplib.Planner | None":
-        arm_joint_names = [self._joints[i].name for i in self.arm_joint_idx]
+        # mplib expects user_joint_names to cover *all* active joints in the
+        # URDF (not just the move_group), or its setJointOrder asserts.
+        all_joint_names = [j.name for j in self._joints]
+        n_arm = len(self.arm_joint_idx)
         urdf_path = (self.asset_root / self.cfg["urdf"]).resolve()
         srdf_path = urdf_path.with_suffix(".srdf")
+        if not srdf_path.exists():
+            print(f"[warn] mplib planner skipped: no SRDF at {srdf_path}")
+            return None
         try:
             return mplib.Planner(
                 urdf=str(urdf_path),
                 move_group=self.cfg["tcp_link"],
-                srdf=str(srdf_path) if srdf_path.exists() else None,
-                user_joint_names=arm_joint_names,
-                joint_vel_limits=np.ones(len(arm_joint_names)) * 1.0,
-                joint_acc_limits=np.ones(len(arm_joint_names)) * 1.0,
+                srdf=str(srdf_path),
+                user_joint_names=all_joint_names,
+                joint_vel_limits=np.ones(n_arm) * 1.0,
+                joint_acc_limits=np.ones(n_arm) * 1.0,
             )
         except Exception as e:
             print(f"[warn] mplib planner unavailable: {e}")

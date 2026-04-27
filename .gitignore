@@ -11,11 +11,11 @@ __pycache__/
 venv/
 env/
 
-# Fetched third-party sources (cloned by scripts/fetch_assets.py)
-sapien_env/assets/xarm_ros2/
-
 # Rendered captures from scripts/run_camera.py
 sapien_env/out/
+
+# Video recordings + overlay PNGs from the demo scripts (output dir).
+sapien_env/recordings/
 
 # RoboTwin2.0 object pack — large third-party dataset.
 # Only 021_cup is tracked; see objects/README.md for how to fetch the rest.
